@@ -1,0 +1,587 @@
+Payment tracker 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Let's Get This Money — Football Pool Payment Tracker</title>
+  <style>
+    :root {
+      --bg-obsidian: #060913;
+      --bg-panel: rgba(13, 20, 38, 0.94);
+      --border-glow: rgba(0, 229, 255, 0.38);
+      --accent-cyan: #00e5ff;
+      --accent-gold: #ffb800;
+      --accent-emerald: #00e676;
+      --accent-red: #ff5252;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(0, 229, 255, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(255, 184, 0, 0.12), transparent 45%),
+        var(--bg-obsidian);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: linear-gradient(145deg, rgba(16, 25, 48, 0.95), rgba(8, 12, 24, 0.98));
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      box-shadow:
+        0 25px 65px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      padding: 24px 28px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      background: linear-gradient(90deg, #ffffff, var(--accent-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .pool-settings {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .input-group label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      background: #070c18;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      color: var(--text-main);
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.2);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: rgba(11, 18, 34, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .val-cyan { color: var(--accent-cyan); }
+    .val-emerald { color: var(--accent-emerald); }
+    .val-gold { color: var(--accent-gold); }
+    .val-red { color: var(--accent-red); }
+
+    .add-bar {
+      display: grid;
+      grid-template-columns: 95px 1.6fr 1fr 1fr auto;
+      gap: 10px;
+      background: rgba(0, 229, 255, 0.06);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 780px) {
+      .add-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 10px 15px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-gold), #ff8c00);
+      color: #090d16;
+      box-shadow: 0 0 18px rgba(255, 184, 0, 0.3);
+    }
+
+    .btn-cyan {
+      background: rgba(0, 229, 255, 0.14);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+    }
+
+    .btn-danger {
+      background: rgba(255, 82, 82, 0.14);
+      color: var(--accent-red);
+      border: 1px solid rgba(255, 82, 82, 0.35);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 7px 12px;
+    }
+
+    .filter-btn.active {
+      background: rgba(0, 229, 255, 0.2);
+      color: #ffffff;
+      border-color: var(--accent-cyan);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      background: rgba(7, 12, 24, 0.95);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .sq-pill {
+      display: inline-block;
+      background: rgba(0, 229, 255, 0.15);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      color: var(--accent-cyan);
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 6px;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .status-pill {
+      padding: 5px 11px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+    }
+
+    .status-paid {
+      background: rgba(0, 230, 118, 0.18);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(0, 230, 118, 0.45);
+    }
+
+    .status-unpaid {
+      background: rgba(255, 82, 82, 0.18);
+      color: var(--accent-red);
+      border: 1px solid rgba(255, 82, 82, 0.45);
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-xs {
+      padding: 5px 9px;
+      font-size: 11px;
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <span class="badge">Let's Get This Money • 100-Square Ledger</span>
+        <h1>Football Pool Payment Tracker</h1>
+      </div>
+
+      <div class="pool-settings">
+        <div class="input-group">
+          <label for="weekLabel">Pool / Week Title</label>
+          <input type="text" id="weekLabel" value="Week 15 Pool" oninput="saveMeta()" />
+        </div>
+        <div class="input-group">
+          <label for="squarePrice">Per Square ($)</label>
+          <input type="number" id="squarePrice" value="20" min="1" style="width: 100px;" oninput="saveMeta()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Squares Claimed</div>
+        <div class="stat-value val-cyan" id="statClaimed">0 / 100</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Paid Squares</div>
+        <div class="stat-value val-emerald" id="statPaidCount">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Cash Collected</div>
+        <div class="stat-value val-gold" id="statCollected">$0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Unpaid / Owed</div>
+        <div class="stat-value val-red" id="statOwed">$0</div>
+      </div>
+    </div>
+
+    <div class="add-bar">
+      <input type="number" id="sqInput" min="1" max="100" placeholder="Sq # (1-100)" />
+      <input type="text" id="playerInput" placeholder="Player Name (e.g., ZO, Kim, JC)" />
+      <select id="methodInput">
+        <option value="Cash App">Cash App</option>
+        <option value="Zelle">Zelle</option>
+        <option value="Cash">Cash</option>
+        <option value="Apple Pay">Apple Pay</option>
+        <option value="Pending">Pending</option>
+      </select>
+      <select id="statusInput">
+        <option value="Paid">Paid</option>
+        <option value="Unpaid">Unpaid</option>
+      </select>
+      <button class="btn-primary" onclick="addEntry()">+ Add Square</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="filters">
+        <button class="filter-btn active" id="f-all" onclick="setFilter('all')">All Claimed</button>
+        <button class="filter-btn" id="f-paid" onclick="setFilter('paid')">Paid Only</button>
+        <button class="filter-btn" id="f-unpaid" onclick="setFilter('unpaid')">Unpaid Only</button>
+        <input type="text" id="searchBox" placeholder="Search player or #..." oninput="renderTable()" style="width: 185px;" />
+      </div>
+
+      <div class="filters">
+        <button class="btn-cyan" onclick="copyUnpaidList()">Copy Unpaid List</button>
+        <button class="btn-cyan" onclick="copyFullSummary()">Copy Summary</button>
+        <button class="btn-danger" onclick="clearAll()">Clear Board</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Square</th>
+            <th>Player Name</th>
+            <th>Method</th>
+            <th>Amount</th>
+            <th>Status (Click to Toggle)</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </div>
+
+    <div class="footer-note">
+      <span id="toastMsg">All entries auto-save in your browser.</span>
+      <span id="potGoal">Full 100-Square Pot: $2,000</span>
+    </div>
+  </div>
+
+  <script>
+    let entries = JSON.parse(localStorage.getItem("poolPaymentEntries") || "[]");
+    let currentFilter = "all";
+
+    const savedMeta = JSON.parse(localStorage.getItem("poolPaymentMeta") || "{}");
+    if (savedMeta.weekLabel) document.getElementById("weekLabel").value = savedMeta.weekLabel;
+    if (savedMeta.squarePrice) document.getElementById("squarePrice").value = savedMeta.squarePrice;
+
+    function getPrice() {
+      return Math.max(0, Number(document.getElementById("squarePrice").value) || 0);
+    }
+
+    function saveMeta() {
+      localStorage.setItem("poolPaymentMeta", JSON.stringify({
+        weekLabel: document.getElementById("weekLabel").value,
+        squarePrice: getPrice()
+      }));
+      renderTable();
+    }
+
+    function saveEntries() {
+      entries.sort((a, b) => a.square - b.square);
+      localStorage.setItem("poolPaymentEntries", JSON.stringify(entries));
+      renderTable();
+    }
+
+    function notify(msg) {
+      const el = document.getElementById("toastMsg");
+      el.innerHTML = `<strong style="color:#00e676;">${msg}</strong>`;
+    }
+
+    function addEntry() {
+      const sq = parseInt(document.getElementById("sqInput").value, 10);
+      const player = document.getElementById("playerInput").value.trim();
+      const method = document.getElementById("methodInput").value;
+      const status = document.getElementById("statusInput").value;
+
+      if (!sq || sq < 1 || sq > 100) {
+        notify("Enter a valid square number between 1 and 100.");
+        return;
+      }
+      if (!player) {
+        notify("Enter a player name first.");
+        return;
+      }
+
+      const existingIdx = entries.findIndex(e => e.square === sq);
+      if (existingIdx !== -1) {
+        entries[existingIdx] = { square: sq, player, method, status };
+        notify(`Updated Square #${sq} (${player}).`);
+      } else {
+        entries.push({ square: sq, player, method, status });
+        notify(`Added Square #${sq} for ${player}.`);
+      }
+
+      document.getElementById("sqInput").value = "";
+      document.getElementById("sqInput").focus();
+      saveEntries();
+    }
+
+    function toggleStatus(sq) {
+      const item = entries.find(e => e.square === sq);
+      if (!item) return;
+      item.status = item.status === "Paid" ? "Unpaid" : "Paid";
+      notify(`Square #${sq} (${item.player}) marked ${item.status}.`);
+      saveEntries();
+    }
+
+    function updateMethod(sq, newMethod) {
+      const item = entries.find(e => e.square === sq);
+      if (!item) return;
+      item.method = newMethod;
+      saveEntries();
+    }
+
+    function deleteEntry(sq) {
+      entries = entries.filter(e => e.square !== sq);
+      notify(`Removed Square #${sq}.`);
+      saveEntries();
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("active"));
+      document.getElementById(`f-${filter}`).classList.add("active");
+      renderTable();
+    }
+
+    function renderTable() {
+      const price = getPrice();
+      const query = document.getElementById("searchBox").value.trim().toLowerCase();
+
+      const paidEntries = entries.filter(e => e.status === "Paid");
+      const unpaidEntries = entries.filter(e => e.status === "Unpaid");
+
+      document.getElementById("statClaimed").textContent = `${entries.length} / 100`;
+      document.getElementById("statPaidCount").textContent = `${paidEntries.length}`;
+      document.getElementById("statCollected").textContent = `$${(paidEntries.length * price).toLocaleString()}`;
+      document.getElementById("statOwed").textContent = `$${(unpaidEntries.length * price).toLocaleString()}`;
+      document.getElementById("potGoal").textContent = `Full 100-Square Pot: $${(100 * price).toLocaleString()}`;
+
+      const filtered = entries.filter(e => {
+        if (currentFilter === "paid" && e.status !== "Paid") return false;
+        if (currentFilter === "unpaid" && e.status !== "Unpaid") return false;
+        if (query && !e.player.toLowerCase().includes(query) && !String(e.square).includes(query)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById("ledgerBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:24px;">No squares match this view yet. Add a square above to start tracking.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(e => `
+        <tr>
+          <td><span class="sq-pill">#${e.square}</span></td>
+          <td><strong>${e.player}</strong></td>
+          <td>
+            <select onchange="updateMethod(${e.square}, this.value)" style="padding:5px 8px; font-size:12px;">
+              ${["Cash App", "Zelle", "Cash", "Apple Pay", "Pending"].map(m =>
+                `<option value="${m}" ${e.method === m ? "selected" : ""}>${m}</option>`
+              ).join("")}
+            </select>
+          </td>
+          <td>$${price}</td>
+          <td>
+            <span class="status-pill ${e.status === "Paid" ? "status-paid" : "status-unpaid"}" onclick="toggleStatus(${e.square})">
+              ${e.status}
+            </span>
+          </td>
+          <td>
+            <div class="row-actions">
+              <button class="btn-danger btn-xs" onclick="deleteEntry(${e.square})">Remove</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function copyUnpaidList() {
+      const price = getPrice();
+      const week = document.getElementById("weekLabel").value.trim() || "Football Pool";
+      const unpaid = entries.filter(e => e.status === "Unpaid");
+      if (unpaid.length === 0) {
+        notify("Everyone claimed is already paid up!");
+        return;
+      }
+      const lines = unpaid.map(e => `• #${e.square} — ${e.player} ($${price})`).join("\n");
+      const text = `LET'S GET THIS MONEY (${week}) — UNPAID SQUARES:\n${lines}`;
+      navigator.clipboard.writeText(text).then(() => notify("Copied unpaid list to clipboard!"));
+    }
+
+    function copyFullSummary() {
+      const price = getPrice();
+      const week = document.getElementById("weekLabel").value.trim() || "Football Pool";
+      const paid = entries.filter(e => e.status === "Paid").length;
+      const unpaid = entries.filter(e => e.status === "Unpaid").length;
+      const text = `${week} Status: ${entries.length}/100 Claimed | ${paid} Paid ($${paid * price}) | ${unpaid} Unpaid ($${unpaid * price}) | Open Squares: ${100 - entries.length}`;
+      navigator.clipboard.writeText(text).then(() => notify("Copied pool summary to clipboard!"));
+    }
+
+    function clearAll() {
+      if (!confirm("Clear all squares from this board?")) return;
+      entries = [];
+      saveEntries();
+      notify("Board cleared.");
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>Tracker
